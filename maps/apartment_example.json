@@ -1,0 +1,21 @@
+{
+  "cell_m": 0.5,
+  "rooms": {
+    "living": "L",
+    "kitchen": "K",
+    "study": "S",
+    "hall": "H",
+    "dock": "D"
+  },
+  "grid": [
+    "####################",
+    "#LLLLLL#KKKKKK#SSSS#",
+    "#LLLLLL#KKKKKK#SSSS#",
+    "#LLLLLL.KKKKKK#SSSS#",
+    "#LLLLLL#KKKKKK#SSSS#",
+    "###.######.######.##",
+    "#HHHHHHHHHHHHHHHHHH#",
+    "#HHHHHHHHHHHHHHHHHD#",
+    "####################"
+  ]
+}

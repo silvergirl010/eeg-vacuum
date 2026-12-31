@@ -1,8 +1,5 @@
 """Offline self-test: no hardware, no internet. Uses synthetic 'EEG' with mu/beta
 desynchronisation (ERD) like real motor imagery.   python selftest.py"""
-import io
-import math
-
 import matplotlib
 matplotlib.use("Agg")
 import numpy as np
@@ -37,7 +34,7 @@ def check(cond, msg):
     assert cond, msg
 
 
-# 1) decoder --------------------------------------------------------------
+# Decoder
 classes = list(ERD)
 E = [fake_epoch(c) for c in classes for _ in range(20)]
 y = [c for c in classes for _ in range(20)]
@@ -47,7 +44,7 @@ acc = np.mean(dec.cv_predict(W, wy, g) == wy)
 check(acc > 0.7, f"decoder grouped-CV accuracy on synthetic ERD = {acc:.0%} (chance 25%)")
 dec.fit(W, wy)
 
-# 2) safety gate ------------------------------------------------------------
+# Safety gate
 gate = CommandGate(config.MAP_OWN)
 sure = {"left_hand": .05, "right_hand": .05, "feet": .85, "rest": .05}
 unsure = {"left_hand": .3, "right_hand": .3, "feet": .2, "rest": .2}
@@ -58,7 +55,7 @@ gate = CommandGate(config.MAP_OWN)
 seq = [gate.update(sure) for _ in range(40)]
 check(Cmd.STOP in seq[10:], "continuous-move limit forces a STOP")
 
-# 3) closed loop, drive mode ---------------------------------------------------
+# Closed loop (drive mode)
 robot, es = SimRobot(), EStop()
 loop = ControlLoop(robot, config.MAP_OWN, "drive", es, log=lambda *_: None)
 x0 = robot.x
@@ -71,7 +68,7 @@ for _ in range(12):
     loop.step(sure)
 check(abs(robot.x - x1) < 1e-6, "e-stop latch overrides the decoder")
 
-# 4) real decoder in the loop (windows from synthetic 'feet' epoch) ---------------
+# End-to-end synthetic recording
 robot2 = SimRobot()
 loop2 = ControlLoop(robot2, config.MAP_OWN, "drive", EStop(), log=lambda *_: None)
 ep = fake_epoch("feet", 8)
@@ -80,7 +77,7 @@ for s in range(0, ep.shape[1] - n + 1, int(config.STEP_S * FS)):
     loop2.step(dec.proba(preprocess(ep[:, s:s + n], FS)))
 check(robot2.x < x0 - 0.2, "decoder -> gate -> robot works end-to-end on a 'feet' recording")
 
-# 5) map + go-to-room -------------------------------------------------------------
+# House map and go-to-room
 for r in hm.ROOM_LETTERS:
     check(hm.astar(hm.room_cell("dock"), hm.room_cell(r)) is not None, f"A* path dock -> {r}")
 robot3, logs = SimRobot(), []
@@ -102,7 +99,7 @@ m = RoomMenu(); before = m.selected
 m.update(Cmd.RIGHT)
 check(m.selected != before, "menu: RIGHT selects the next room")
 
-# 6) protocols with a fake serial port -----------------------------------------------
+# Serial protocols
 class Fake:
     def __init__(self, reply=b"\x00"):
         self.w, self.reply = [], reply

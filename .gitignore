@@ -6,11 +6,16 @@ data/
 *.fif
 # trained models contain statistics of your brain signals
 *.joblib
-# python
+# python & tests
 __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
+.pytest_tmp/
+*.egg-info/
+dist/
+build/
 .vscode/
 .ipynb_checkpoints/
 # moabb / mne caches
